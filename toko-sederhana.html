@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TokoKu — Manajemen Toko</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD5;
+    --border2: #CCC8BE;
+    --text: #1A1714;
+    --text2: #6B6560;
+    --text3: #9E9890;
+    --accent: #2D5A3D;
+    --accent-light: #E8F0EB;
+    --accent2: #C8873A;
+    --accent2-light: #FDF3E7;
+    --danger: #B83232;
+    --danger-light: #FCEAEA;
+    --info: #1B4F8A;
+    --info-light: #EAF1FB;
+    --warning: #8A6A00;
+    --warning-light: #FFF8E1;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo h1 { font-size: 18px; font-weight: 600; color: var(--accent); letter-spacing: -0.3px; }
+  .logo p { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .nav { padding: 12px 10px; flex: 1; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; padding: 8px 10px 4px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13.5px;
+    font-weight: 400;
+    transition: all 0.15s;
+    user-select: none;
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 2; }
+  .badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 20px; }
+
+  .main { margin-left: 220px; flex: 1; padding: 28px 28px; }
+
+  /* PAGE HEADER */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
+  .page-subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .stat-card.green .stat-value { color: var(--accent); }
+  .stat-card.amber .stat-value { color: var(--accent2); }
+  .stat-card.red .stat-value { color: var(--danger); }
+  .stat-card.blue .stat-value { color: var(--info); }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .search-wrap { position: relative; flex: 1; max-width: 300px; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text3); stroke-width: 2; pointer-events: none; }
+  .search-input {
+    width: 100%; padding: 8px 10px 8px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: inherit; font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn svg { width: 14px; height: 14px; stroke-width: 2; flex-shrink: 0; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #224d33; }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #f5c5c5; }
+  .btn-danger:hover { background: #f8d5d5; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .btn-icon:hover { background: var(--surface2); }
+  .btn-icon svg { width: 14px; height: 14px; stroke-width: 2; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+  .td-mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
+  .td-actions { display: flex; gap: 5px; }
+
+  /* BADGES */
+  .badge-status {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .badge-aktif { background: var(--accent-light); color: var(--accent); }
+  .badge-nonaktif { background: var(--surface2); color: var(--text3); }
+  .badge-lunas { background: var(--accent-light); color: var(--accent); }
+  .badge-cicilan { background: var(--warning-light); color: var(--warning); }
+  .badge-pending { background: var(--info-light); color: var(--info); }
+  .badge-macet { background: var(--danger-light); color: var(--danger); }
+  .badge-terlambat { background: var(--danger-light); color: var(--danger); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 999;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    width: 100%; max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    position: relative;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close { background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; padding: 4px; display: flex; align-items: center; color: var(--text2); }
+  .modal-close:hover { background: var(--surface2); }
+  .modal-close svg { width: 16px; height: 16px; stroke-width: 2; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  input, select, textarea {
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none; transition: border 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 70px; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* CURRENCY */
+  .currency { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty-state svg { width: 40px; height: 40px; margin-bottom: 12px; opacity: 0.4; stroke-width: 1.5; }
+  .empty-state p { font-size: 13px; }
+
+  /* TOAST */
+  .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--text);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    animation: slideIn 0.2s ease;
+  }
+  .toast.success { background: var(--accent); }
+  .toast.error { background: var(--danger); }
+  @keyframes slideIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* PAGE VISIBILITY */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; margin-bottom: -1px; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover { color: var(--text); }
+
+  /* DETAIL PANEL */
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--text2); font-size: 12px; }
+  .detail-value { font-weight: 500; text-align: right; max-width: 60%; }
+
+  /* DEADLINE WARNING */
+  .deadline-warn { color: var(--danger); font-weight: 500; }
+  .deadline-ok { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>🛒 TokoKu</h1>
+      <p>Sistem Manajemen Toko</p>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Menu</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('pelanggan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Pelanggan
+        <span class="badge" id="badge-pelanggan">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('transaksi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        Transaksi
+        <span class="badge" id="badge-transaksi">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('pembayaran')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Pembayaran
+        <span class="badge" id="badge-pembayaran">0</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">Ringkasan data toko hari ini</div>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top: 8px;">
+        <div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:12px;">Transaksi Terbaru</div>
+          <div class="table-card" id="dash-transaksi-table"></div>
+        </div>
+        <div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:12px;">Utang Jatuh Tempo</div>
+          <div class="table-card" id="dash-utang-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PELANGGAN ===== -->
+    <div class="page" id="page-pelanggan">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Data Pelanggan</div>
+          <div class="page-subtitle">Kelola data pelanggan toko</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-pelanggan')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Pelanggan
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" id="search-pelanggan" placeholder="Cari nama / no WA..." oninput="renderPelanggan()">
+        </div>
+        <select onchange="renderPelanggan()" id="filter-status-pelanggan" style="padding:8px 11px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:inherit; background:var(--surface);">
+          <option value="">Semua Status</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Non-aktif">Non-aktif</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama</th>
+                <th>No WA</th>
+                <th>Alamat</th>
+                <th>Limit Utang</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pelanggan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TRANSAKSI ===== -->
+    <div class="page" id="page-transaksi">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Data Transaksi</div>
+          <div class="page-subtitle">Kelola transaksi dan utang pelanggan</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-transaksi')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Transaksi
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" id="search-transaksi" placeholder="Cari ID / pelanggan..." oninput="renderTransaksi()">
+        </div>
+        <select onchange="renderTransaksi()" id="filter-status-transaksi" style="padding:8px 11px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:inherit; background:var(--surface);">
+          <option value="">Semua Status</option>
+          <option value="Lunas">Lunas</option>
+          <option value="Cicilan">Cicilan</option>
+          <option value="Pending">Pending</option>
+          <option value="Macet">Macet</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pelanggan</th>
+                <th>Tanggal</th>
+                <th>Total</th>
+                <th>DP</th>
+                <th>Min. DP</th>
+                <th>Sisa Utang</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-transaksi"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PEMBAYARAN ===== -->
+    <div class="page" id="page-pembayaran">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Data Pembayaran</div>
+          <div class="page-subtitle">Kelola catatan pembayaran</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-pembayaran')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Pembayaran
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" id="search-pembayaran" placeholder="Cari ID bayar / transaksi..." oninput="renderPembayaran()">
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Bayar</th>
+                <th>ID Transaksi</th>
+                <th>Pelanggan</th>
+                <th>Tanggal Bayar</th>
+                <th>Nominal</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pembayaran"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Modal Pelanggan -->
+<div class="modal-overlay" id="modal-pelanggan">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-pelanggan-title">Tambah Pelanggan</span>
+      <button class="modal-close" onclick="closeModal('modal-pelanggan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="form-grid">
+      <input type="hidden" id="pelanggan-edit-id">
+      <div class="form-group">
+        <label>Nama Lengkap *</label>
+        <input type="text" id="p-nama" placeholder="Contoh: Budi Santoso">
+      </div>
+      <div class="form-group">
+        <label>No WhatsApp *</label>
+        <input type="text" id="p-wa" placeholder="08xxxxxxxxxx">
+      </div>
+      <div class="form-group full">
+        <label>Alamat</label>
+        <textarea id="p-alamat" placeholder="Jl. ..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Limit Utang (Rp)</label>
+        <input type="number" id="p-limit" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="p-status">
+          <option>Aktif</option>
+          <option>Non-aktif</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-pelanggan')">Batal</button>
+      <button class="btn btn-primary" onclick="savePelanggan()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Transaksi -->
+<div class="modal-overlay" id="modal-transaksi">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-transaksi-title">Tambah Transaksi</span>
+      <button class="modal-close" onclick="closeModal('modal-transaksi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="form-grid">
+      <input type="hidden" id="transaksi-edit-id">
+      <div class="form-group full">
+        <label>Pelanggan *</label>
+        <select id="t-pelanggan-id"><option value="">-- Pilih Pelanggan --</option></select>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Transaksi *</label>
+        <input type="date" id="t-tanggal">
+      </div>
+      <div class="form-group">
+        <label>Total Belanja (Rp) *</label>
+        <input type="number" id="t-total" placeholder="0" min="0" oninput="calcSisaUtang()">
+      </div>
+      <div class="form-group">
+        <label>DP (Rp)</label>
+        <input type="number" id="t-dp" placeholder="0" min="0" oninput="calcSisaUtang()">
+      </div>
+      <div class="form-group">
+        <label>Minimal DP (Rp)</label>
+        <input type="number" id="t-min-dp" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Sisa Utang (Rp)</label>
+        <input type="number" id="t-sisa" placeholder="0" min="0" readonly style="background:var(--surface2)">
+      </div>
+      <div class="form-group">
+        <label>Deadline Pelunasan</label>
+        <input type="date" id="t-deadline">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="t-status">
+          <option>Pending</option>
+          <option>Cicilan</option>
+          <option>Lunas</option>
+          <option>Macet</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-transaksi')">Batal</button>
+      <button class="btn btn-primary" onclick="saveTransaksi()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pembayaran -->
+<div class="modal-overlay" id="modal-pembayaran">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-pembayaran-title">Tambah Pembayaran</span>
+      <button class="modal-close" onclick="closeModal('modal-pembayaran')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="form-grid">
+      <input type="hidden" id="pembayaran-edit-id">
+      <div class="form-group full">
+        <label>ID Transaksi *</label>
+        <select id="b-transaksi-id"><option value="">-- Pilih Transaksi --</option></select>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Bayar *</label>
+        <input type="date" id="b-tanggal">
+      </div>
+      <div class="form-group">
+        <label>Nominal (Rp) *</label>
+        <input type="number" id="b-nominal" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-pembayaran')">Batal</button>
+      <button class="btn btn-primary" onclick="savePembayaran()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Konfirmasi Hapus</span>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:8px;">Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.</p>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">Batal</button>
+      <button class="btn btn-danger" id="btn-confirm-delete">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// =========== DATA STORE ===========
+let db = {
+  pelanggan: [],
+  transaksi: [],
+  pembayaran: []
+};
+
+// Load from localStorage
+function loadDB() {
+  const saved = localStorage.getItem('tokoku-db');
+  if (saved) {
+    try { db = JSON.parse(saved); } catch(e) {}
+  }
+  // Seed data if empty
+  if (!db.pelanggan.length) seedData();
+}
+
+function saveDB() {
+  localStorage.setItem('tokoku-db', JSON.stringify(db));
+}
+
+function seedData() {
+  db.pelanggan = [
+    { id:'PLG-001', nama:'Budi Santoso', wa:'081234567890', alamat:'Jl. Mawar No. 5, Semarang', limit:2000000, status:'Aktif' },
+    { id:'PLG-002', nama:'Siti Rahayu', wa:'082345678901', alamat:'Jl. Melati No. 12, Semarang', limit:1500000, status:'Aktif' },
+    { id:'PLG-003', nama:'Andi Wijaya', wa:'083456789012', alamat:'Jl. Kenanga No. 3, Semarang', limit:3000000, status:'Aktif' }
+  ];
+  db.transaksi = [
+    { id:'TRX-001', pelangganId:'PLG-001', tanggal:'2025-04-01', total:500000, dp:200000, minDp:100000, sisa:300000, deadline:'2025-05-01', status:'Cicilan' },
+    { id:'TRX-002', pelangganId:'PLG-002', tanggal:'2025-04-10', total:750000, dp:750000, minDp:200000, sisa:0, deadline:'2025-05-10', status:'Lunas' },
+    { id:'TRX-003', pelangganId:'PLG-003', tanggal:'2025-04-15', total:1200000, dp:0, minDp:300000, sisa:1200000, deadline:'2025-05-15', status:'Pending' }
+  ];
+  db.pembayaran = [
+    { id:'BYR-001', transaksiId:'TRX-001', tanggal:'2025-04-01', nominal:200000 },
+    { id:'BYR-002', transaksiId:'TRX-002', tanggal:'2025-04-10', nominal:750000 }
+  ];
+  saveDB();
+}
+
+// =========== UTILS ===========
+function fmt(n) {
+  return 'Rp ' + Number(n||0).toLocaleString('id-ID');
+}
+
+function genId(prefix, arr) {
+  let max = 0;
+  arr.forEach(x => {
+    const num = parseInt(x.id.replace(prefix+'-', '')) || 0;
+    if (num > max) max = num;
+  });
+  return prefix + '-' + String(max + 1).padStart(3, '0');
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function isDeadlinePast(d) {
+  if (!d) return false;
+  return new Date(d) < new Date(today());
+}
+
+function getPelangganNama(id) {
+  const p = db.pelanggan.find(x => x.id === id);
+  return p ? p.nama : '-';
+}
+
+// =========== NAVIGATION ===========
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick').includes(name)) n.classList.add('active');
+  });
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'pelanggan') renderPelanggan();
+  if (name === 'transaksi') renderTransaksi();
+  if (name === 'pembayaran') renderPembayaran();
+}
+
+// =========== MODAL ===========
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// =========== TOAST ===========
+function toast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// =========== DASHBOARD ===========
+function renderDashboard() {
+  const totalPelanggan = db.pelanggan.length;
+  const totalTransaksi = db.transaksi.length;
+  const totalPembayaran = db.pembayaran.reduce((s, x) => s + Number(x.nominal), 0);
+  const totalUtang = db.transaksi.filter(x => x.status !== 'Lunas').reduce((s, x) => s + Number(x.sisa), 0);
+  const jatuhTempo = db.transaksi.filter(x => x.status !== 'Lunas' && isDeadlinePast(x.deadline)).length;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card blue"><div class="stat-label">Total Pelanggan</div><div class="stat-value">${totalPelanggan}</div><div class="stat-sub">aktif terdaftar</div></div>
+    <div class="stat-card green"><div class="stat-label">Total Transaksi</div><div class="stat-value">${totalTransaksi}</div><div class="stat-sub">seluruh waktu</div></div>
+    <div class="stat-card amber"><div class="stat-label">Total Pembayaran</div><div class="stat-value" style="font-size:16px">${fmt(totalPembayaran)}</div><div class="stat-sub">diterima</div></div>
+    <div class="stat-card red"><div class="stat-label">Total Utang Aktif</div><div class="stat-value" style="font-size:16px">${fmt(totalUtang)}</div><div class="stat-sub">${jatuhTempo} jatuh tempo</div></div>
+  `;
+
+  // Recent transactions
+  const recent = [...db.transaksi].sort((a,b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 5);
+  document.getElementById('dash-transaksi-table').innerHTML = recent.length ? `
+    <table>
+      <thead><tr><th>ID</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>${recent.map(t => `
+        <tr>
+          <td class="td-mono">${t.id}</td>
+          <td>${getPelangganNama(t.pelangganId)}</td>
+          <td class="currency">${fmt(t.total)}</td>
+          <td><span class="badge-status badge-${t.status.toLowerCase()}">${t.status}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : `<div class="empty-state"><p>Belum ada transaksi</p></div>`;
+
+  // Overdue
+  const overdue = db.transaksi.filter(x => x.status !== 'Lunas' && isDeadlinePast(x.deadline));
+  document.getElementById('dash-utang-table').innerHTML = overdue.length ? `
+    <table>
+      <thead><tr><th>ID</th><th>Pelanggan</th><th>Sisa</th><th>Deadline</th></tr></thead>
+      <tbody>${overdue.map(t => `
+        <tr>
+          <td class="td-mono">${t.id}</td>
+          <td>${getPelangganNama(t.pelangganId)}</td>
+          <td class="currency" style="color:var(--danger)">${fmt(t.sisa)}</td>
+          <td class="deadline-warn">${t.deadline}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : `<div class="empty-state"><p>Tidak ada utang jatuh tempo 🎉</p></div>`;
+
+  updateBadges();
+}
+
+function updateBadges() {
+  document.getElementById('badge-pelanggan').textContent = db.pelanggan.length;
+  document.getElementById('badge-transaksi').textContent = db.transaksi.length;
+  document.getElementById('badge-pembayaran').textContent = db.pembayaran.length;
+}
+
+// =========== PELANGGAN ===========
+function renderPelanggan() {
+  const q = (document.getElementById('search-pelanggan').value || '').toLowerCase();
+  const fs = document.getElementById('filter-status-pelanggan').value;
+  let list = db.pelanggan.filter(p => {
+    const match = !q || p.nama.toLowerCase().includes(q) || p.wa.includes(q);
+    const statusMatch = !fs || p.status === fs;
+    return match && statusMatch;
+  });
+
+  const tbody = document.getElementById('tbody-pelanggan');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>Tidak ada data pelanggan</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(p => `
+    <tr>
+      <td class="td-mono">${p.id}</td>
+      <td><strong>${p.nama}</strong></td>
+      <td>${p.wa}</td>
+      <td style="max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${p.alamat || '-'}</td>
+      <td class="currency">${fmt(p.limit)}</td>
+      <td><span class="badge-status ${p.status === 'Aktif' ? 'badge-aktif' : 'badge-nonaktif'}">${p.status}</span></td>
+      <td>
+        <div class="td-actions">
+          <button class="btn-icon" title="Edit" onclick="editPelanggan('${p.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Hapus" onclick="deletePelanggan('${p.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+  updateBadges();
+}
+
+function openModalPelanggan() {
+  document.getElementById('modal-pelanggan-title').textContent = 'Tambah Pelanggan';
+  document.getElementById('pelanggan-edit-id').value = '';
+  ['p-nama','p-wa','p-alamat'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('p-limit').value = '';
+  document.getElementById('p-status').value = 'Aktif';
+  openModal('modal-pelanggan');
+}
+
+function editPelanggan(id) {
+  const p = db.pelanggan.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-pelanggan-title').textContent = 'Edit Pelanggan';
+  document.getElementById('pelanggan-edit-id').value = id;
+  document.getElementById('p-nama').value = p.nama;
+  document.getElementById('p-wa').value = p.wa;
+  document.getElementById('p-alamat').value = p.alamat || '';
+  document.getElementById('p-limit').value = p.limit || 0;
+  document.getElementById('p-status').value = p.status;
+  openModal('modal-pelanggan');
+}
+
+function savePelanggan() {
+  const nama = document.getElementById('p-nama').value.trim();
+  const wa = document.getElementById('p-wa').value.trim();
+  if (!nama || !wa) { toast('Nama dan No WA wajib diisi', 'error'); return; }
+
+  const editId = document.getElementById('pelanggan-edit-id').value;
+  const data = {
+    nama, wa,
+    alamat: document.getElementById('p-alamat').value.trim(),
+    limit: Number(document.getElementById('p-limit').value) || 0,
+    status: document.getElementById('p-status').value
+  };
+
+  if (editId) {
+    const idx = db.pelanggan.findIndex(x => x.id === editId);
+    db.pelanggan[idx] = { ...db.pelanggan[idx], ...data };
+    toast('Data pelanggan diperbarui');
+  } else {
+    data.id = genId('PLG', db.pelanggan);
+    db.pelanggan.push(data);
+    toast('Pelanggan baru ditambahkan');
+  }
+  saveDB(); renderPelanggan(); closeModal('modal-pelanggan');
+}
+
+function deletePelanggan(id) {
+  document.getElementById('btn-confirm-delete').onclick = () => {
+    db.pelanggan = db.pelanggan.filter(x => x.id !== id);
+    saveDB(); renderPelanggan(); closeModal('modal-confirm');
+    toast('Pelanggan dihapus');
+  };
+  openModal('modal-confirm');
+}
+
+// =========== TRANSAKSI ===========
+function populatePelangganSelect() {
+  const sel = document.getElementById('t-pelanggan-id');
+  sel.innerHTML = '<option value="">-- Pilih Pelanggan --</option>';
+  db.pelanggan.filter(p => p.status === 'Aktif').forEach(p => {
+    sel.innerHTML += `<option value="${p.id}">${p.nama}</option>`;
+  });
+}
+
+function calcSisaUtang() {
+  const total = Number(document.getElementById('t-total').value) || 0;
+  const dp = Number(document.getElementById('t-dp').value) || 0;
+  document.getElementById('t-sisa').value = Math.max(0, total - dp);
+}
+
+function renderTransaksi() {
+  const q = (document.getElementById('search-transaksi').value || '').toLowerCase();
+  const fs = document.getElementById('filter-status-transaksi').value;
+  let list = db.transaksi.filter(t => {
+    const nama = getPelangganNama(t.pelangganId).toLowerCase();
+    const match = !q || t.id.toLowerCase().includes(q) || nama.includes(q);
+    const statusMatch = !fs || t.status === fs;
+    return match && statusMatch;
+  });
+
+  const tbody = document.getElementById('tbody-transaksi');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><p>Tidak ada data transaksi</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(t => {
+    const past = isDeadlinePast(t.deadline) && t.status !== 'Lunas';
+    return `<tr>
+      <td class="td-mono">${t.id}</td>
+      <td>${getPelangganNama(t.pelangganId)}</td>
+      <td>${t.tanggal}</td>
+      <td class="currency">${fmt(t.total)}</td>
+      <td class="currency">${fmt(t.dp)}</td>
+      <td class="currency">${fmt(t.minDp)}</td>
+      <td class="currency" style="color:${t.sisa > 0 ? 'var(--danger)' : 'var(--accent)'}">${fmt(t.sisa)}</td>
+      <td class="${past ? 'deadline-warn' : 'deadline-ok'}">${t.deadline || '-'}</td>
+      <td><span class="badge-status badge-${t.status.toLowerCase()}">${t.status}</span></td>
+      <td>
+        <div class="td-actions">
+          <button class="btn-icon" title="Edit" onclick="editTransaksi('${t.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Hapus" onclick="deleteTransaksi('${t.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  updateBadges();
+}
+
+function openModalTransaksi() {
+  populatePelangganSelect();
+  document.getElementById('modal-transaksi-title').textContent = 'Tambah Transaksi';
+  document.getElementById('transaksi-edit-id').value = '';
+  document.getElementById('t-pelanggan-id').value = '';
+  document.getElementById('t-tanggal').value = today();
+  ['t-total','t-dp','t-min-dp','t-sisa'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('t-deadline').value = '';
+  document.getElementById('t-status').value = 'Pending';
+  openModal('modal-transaksi');
+}
+
+function editTransaksi(id) {
+  populatePelangganSelect();
+  const t = db.transaksi.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('modal-transaksi-title').textContent = 'Edit Transaksi';
+  document.getElementById('transaksi-edit-id').value = id;
+  document.getElementById('t-pelanggan-id').value = t.pelangganId;
+  document.getElementById('t-tanggal').value = t.tanggal;
+  document.getElementById('t-total').value = t.total;
+  document.getElementById('t-dp').value = t.dp;
+  document.getElementById('t-min-dp').value = t.minDp;
+  document.getElementById('t-sisa').value = t.sisa;
+  document.getElementById('t-deadline').value = t.deadline || '';
+  document.getElementById('t-status').value = t.status;
+  openModal('modal-transaksi');
+}
+
+function saveTransaksi() {
+  const pelangganId = document.getElementById('t-pelanggan-id').value;
+  const tanggal = document.getElementById('t-tanggal').value;
+  const total = Number(document.getElementById('t-total').value) || 0;
+  if (!pelangganId || !tanggal || !total) { toast('Pelanggan, tanggal, dan total wajib diisi', 'error'); return; }
+
+  const dp = Number(document.getElementById('t-dp').value) || 0;
+  const data = {
+    pelangganId, tanggal, total, dp,
+    minDp: Number(document.getElementById('t-min-dp').value) || 0,
+    sisa: Math.max(0, total - dp),
+    deadline: document.getElementById('t-deadline').value || '',
+    status: document.getElementById('t-status').value
+  };
+
+  const editId = document.getElementById('transaksi-edit-id').value;
+  if (editId) {
+    const idx = db.transaksi.findIndex(x => x.id === editId);
+    db.transaksi[idx] = { ...db.transaksi[idx], ...data };
+    toast('Transaksi diperbarui');
+  } else {
+    data.id = genId('TRX', db.transaksi);
+    db.transaksi.push(data);
+    toast('Transaksi baru ditambahkan');
+  }
+  saveDB(); renderTransaksi(); closeModal('modal-transaksi');
+}
+
+function deleteTransaksi(id) {
+  document.getElementById('btn-confirm-delete').onclick = () => {
+    db.transaksi = db.transaksi.filter(x => x.id !== id);
+    saveDB(); renderTransaksi(); closeModal('modal-confirm');
+    toast('Transaksi dihapus');
+  };
+  openModal('modal-confirm');
+}
+
+// =========== PEMBAYARAN ===========
+function populateTransaksiSelect() {
+  const sel = document.getElementById('b-transaksi-id');
+  sel.innerHTML = '<option value="">-- Pilih Transaksi --</option>';
+  db.transaksi.filter(t => t.status !== 'Lunas').forEach(t => {
+    const nama = getPelangganNama(t.pelangganId);
+    sel.innerHTML += `<option value="${t.id}">${t.id} — ${nama} (Sisa: ${fmt(t.sisa)})</option>`;
+  });
+}
+
+function renderPembayaran() {
+  const q = (document.getElementById('search-pembayaran').value || '').toLowerCase();
+  let list = db.pembayaran.filter(b => {
+    return !q || b.id.toLowerCase().includes(q) || b.transaksiId.toLowerCase().includes(q);
+  });
+
+  const tbody = document.getElementById('tbody-pembayaran');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>Tidak ada data pembayaran</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(b => {
+    const trx = db.transaksi.find(t => t.id === b.transaksiId);
+    const nama = trx ? getPelangganNama(trx.pelangganId) : '-';
+    return `<tr>
+      <td class="td-mono">${b.id}</td>
+      <td class="td-mono">${b.transaksiId}</td>
+      <td>${nama}</td>
+      <td>${b.tanggal}</td>
+      <td class="currency" style="color:var(--accent); font-weight:500">${fmt(b.nominal)}</td>
+      <td>
+        <div class="td-actions">
+          <button class="btn-icon" title="Edit" onclick="editPembayaran('${b.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Hapus" onclick="deletePembayaran('${b.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  updateBadges();
+}
+
+function openModalPembayaran() {
+  populateTransaksiSelect();
+  document.getElementById('modal-pembayaran-title').textContent = 'Tambah Pembayaran';
+  document.getElementById('pembayaran-edit-id').value = '';
+  document.getElementById('b-transaksi-id').value = '';
+  document.getElementById('b-tanggal').value = today();
+  document.getElementById('b-nominal').value = '';
+  openModal('modal-pembayaran');
+}
+
+function editPembayaran(id) {
+  populateTransaksiSelect();
+  const b = db.pembayaran.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('modal-pembayaran-title').textContent = 'Edit Pembayaran';
+  document.getElementById('pembayaran-edit-id').value = id;
+  document.getElementById('b-transaksi-id').value = b.transaksiId;
+  document.getElementById('b-tanggal').value = b.tanggal;
+  document.getElementById('b-nominal').value = b.nominal;
+  openModal('modal-pembayaran');
+}
+
+function savePembayaran() {
+  const transaksiId = document.getElementById('b-transaksi-id').value;
+  const tanggal = document.getElementById('b-tanggal').value;
+  const nominal = Number(document.getElementById('b-nominal').value) || 0;
+  if (!transaksiId || !tanggal || !nominal) { toast('Semua field wajib diisi', 'error'); return; }
+
+  const editId = document.getElementById('pembayaran-edit-id').value;
+  const data = { transaksiId, tanggal, nominal };
+
+  if (editId) {
+    const idx = db.pembayaran.findIndex(x => x.id === editId);
+    // Reverse old payment effect
+    const old = db.pembayaran[idx];
+    updateTransaksiSisaByPayment(old.transaksiId, -old.nominal);
+    db.pembayaran[idx] = { ...db.pembayaran[idx], ...data };
+    updateTransaksiSisaByPayment(transaksiId, nominal);
+    toast('Pembayaran diperbarui');
+  } else {
+    data.id = genId('BYR', db.pembayaran);
+    db.pembayaran.push(data);
+    updateTransaksiSisaByPayment(transaksiId, nominal);
+    toast('Pembayaran berhasil dicatat');
+  }
+  saveDB(); renderPembayaran(); closeModal('modal-pembayaran');
+}
+
+function updateTransaksiSisaByPayment(trxId, amount) {
+  const idx = db.transaksi.findIndex(x => x.id === trxId);
+  if (idx < 0) return;
+  const t = db.transaksi[idx];
+  t.sisa = Math.max(0, Number(t.sisa) - amount);
+  t.dp = (Number(t.dp) || 0) + amount;
+  if (t.sisa <= 0) t.status = 'Lunas';
+  else if (t.dp > 0) t.status = 'Cicilan';
+}
+
+function deletePembayaran(id) {
+  document.getElementById('btn-confirm-delete').onclick = () => {
+    db.pembayaran = db.pembayaran.filter(x => x.id !== id);
+    saveDB(); renderPembayaran(); closeModal('modal-confirm');
+    toast('Pembayaran dihapus');
+  };
+  openModal('modal-confirm');
+}
+
+// Override button onclick attrs
+document.querySelector('[onclick="openModal(\'modal-pelanggan\')"]').onclick = openModalPelanggan;
+document.querySelector('[onclick="openModal(\'modal-transaksi\')"]').onclick = openModalTransaksi;
+document.querySelector('[onclick="openModal(\'modal-pembayaran\')"]').onclick = openModalPembayaran;
+
+// Init
+loadDB();
+renderDashboard();
+</script>
+</body>
+</html>
